@@ -1,0 +1,17 @@
+target/
+
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+.DS_Store
+
+*.log
+
+# A secret stays in Git history even after the file is deleted
+.env
+.env.*
+!.env.example
