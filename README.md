@@ -11,12 +11,13 @@ It is a learning project: it never handles real money or real card data.
 Early development.
 
 **Working today**
+- Merchant sign-up, which issues an API key and stores only its hash
 - One JSON shape for every API error
 - A request id on every response and log line
 - Health check
 
 **Planned**
-- Merchants and API key authentication
+- API key authentication
 - Orders, payments and refunds
 - Double-entry ledger
 - Idempotent requests
@@ -24,8 +25,8 @@ Early development.
 
 ## Tech stack
 
-- **In use:** Java 21, Spring Boot 3.5, Spring Security, PostgreSQL 16, Flyway, JUnit 5, Docker Compose
-- **Planned:** Kafka, Redis, Testcontainers, GitHub Actions, AWS
+- **In use:** Java 21, Spring Boot 3.5, Spring Security, PostgreSQL 16, Flyway, JUnit 5, Testcontainers, Docker Compose
+- **Planned:** Kafka, Redis, GitHub Actions, AWS
 
 ## Run it locally
 
@@ -45,7 +46,20 @@ curl localhost:8080/actuator/health
 The defaults work with the bundled Postgres. To use another database, set `DATABASE_URL`, `DATABASE_USERNAME` and
 `DATABASE_PASSWORD`. Set `SERVER_PORT` to change the port.
 
+## Sign up a merchant
+
+```bash
+curl -X POST localhost:8080/v1/merchants \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "Asha Stores", "email": "asha@example.com"}'
+```
+
+The response contains the merchant's `apiKey`. It is shown only once, because PayCore stores just a SHA-256 hash of it.
+Signing up again with the same email returns `409 EMAIL_ALREADY_REGISTERED`.
+
 ## Run the tests
+
+Docker must be running, because the integration tests start their own Postgres.
 
 ```bash
 mvn test
