@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -86,6 +87,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         // The parser's own message names our Java classes, so the client gets a fixed one
         ApiError error = createError(
                 MALFORMED_REQUEST_BODY, "Request body is missing or cannot be read as valid JSON", List.of());
+        return handleExceptionInternal(exception, error, headers, status, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // For example a path id that is not a UUID; the raw value is not echoed back
+        String field = String.valueOf(exception.getPropertyName());
+        List<ApiError.Detail> details = List.of(new ApiError.Detail(field, "has the wrong format"));
+        ApiError error = createError(VALIDATION_FAILED, "Request validation failed", details);
         return handleExceptionInternal(exception, error, headers, status, request);
     }
 

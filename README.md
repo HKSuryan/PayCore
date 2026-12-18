@@ -13,12 +13,13 @@ Early development.
 **Working today**
 - Merchant sign-up, which issues an API key and stores only its hash
 - API key authentication on every route except sign-up and the health check
+- Orders: create and read, each merchant seeing only its own
 - One JSON shape for every API error
 - A request id on every response and log line
 - Health check
 
 **Planned**
-- Orders, payments and refunds
+- Payments and refunds
 - Double-entry ledger
 - Idempotent requests
 - Signed webhooks with retries
@@ -62,11 +63,21 @@ Signing up again with the same email returns `409 EMAIL_ALREADY_REGISTERED`.
 Send the API key with every other request:
 
 ```bash
-curl localhost:8080/v1/orders -H 'Authorization: Bearer <your API key>'
+curl -X POST localhost:8080/v1/orders \
+  -H 'Authorization: Bearer <your API key>' \
+  -H 'Content-Type: application/json' \
+  -d '{"amountPaise": 49900, "receipt": "rcpt-1"}'
 ```
 
-Orders are not built yet, so a valid key currently gets `404 ROUTE_NOT_FOUND`. A missing, unknown or revoked key gets
-`401 UNAUTHORIZED`.
+A missing, unknown or revoked key gets `401 UNAUTHORIZED`.
+
+## Orders
+
+- `POST /v1/orders` creates an order and returns `201` with a `Location` header.
+- `GET /v1/orders/{id}` reads it back. Another merchant's order returns `404 ORDER_NOT_FOUND`, exactly like a missing
+  one, so its existence is never revealed.
+- Amounts are whole paise (`49900` = ₹499.00). Decimals and quoted numbers are rejected, never rounded.
+- `receipt` is your own optional reference, up to 64 characters, and must be unique among your orders.
 
 ## Run the tests
 
