@@ -12,12 +12,12 @@ Early development.
 
 **Working today**
 - Merchant sign-up, which issues an API key and stores only its hash
+- API key authentication on every route except sign-up and the health check
 - One JSON shape for every API error
 - A request id on every response and log line
 - Health check
 
 **Planned**
-- API key authentication
 - Orders, payments and refunds
 - Double-entry ledger
 - Idempotent requests
@@ -56,6 +56,17 @@ curl -X POST localhost:8080/v1/merchants \
 
 The response contains the merchant's `apiKey`. It is shown only once, because PayCore stores just a SHA-256 hash of it.
 Signing up again with the same email returns `409 EMAIL_ALREADY_REGISTERED`.
+
+## Authenticate
+
+Send the API key with every other request:
+
+```bash
+curl localhost:8080/v1/orders -H 'Authorization: Bearer <your API key>'
+```
+
+Orders are not built yet, so a valid key currently gets `404 ROUTE_NOT_FOUND`. A missing, unknown or revoked key gets
+`401 UNAUTHORIZED`.
 
 ## Run the tests
 

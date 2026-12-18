@@ -51,6 +51,10 @@ public class ApiKey {
         return new ApiKey(merchantId, keyPrefix, ApiKeyHasher.hash(fullKey), issuedAt);
     }
 
+    public UUID getMerchantId() {
+        return merchantId;
+    }
+
     public String getKeyPrefix() {
         return keyPrefix;
     }

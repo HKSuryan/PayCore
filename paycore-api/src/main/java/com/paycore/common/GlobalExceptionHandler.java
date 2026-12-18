@@ -8,8 +8,10 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,10 +30,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    static final String UNAUTHORIZED = "UNAUTHORIZED";
     static final String VALIDATION_FAILED = "VALIDATION_FAILED";
     static final String MALFORMED_REQUEST_BODY = "MALFORMED_REQUEST_BODY";
     static final String MISSING_HEADER = "MISSING_HEADER";
     static final String ROUTE_NOT_FOUND = "ROUTE_NOT_FOUND";
+
+    private static final String BEARER_CHALLENGE = "Bearer";
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -45,6 +50,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<Object> handleApiException(ApiException exception, WebRequest request) {
         ApiError error = createError(exception.getCode(), exception.getMessage(), List.of());
         return handleExceptionInternal(exception, error, new HttpHeaders(), exception.getStatus(), request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<Object> handleAuthenticationException(AuthenticationException exception, WebRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        // The HTTP standard requires a 401 to say how to authenticate
+        headers.set(HttpHeaders.WWW_AUTHENTICATE, BEARER_CHALLENGE);
+        // One message for every cause, so an attacker cannot learn that a key exists but is revoked
+        ApiError error = createError(UNAUTHORIZED, "API key is missing or invalid", List.of());
+        return handleExceptionInternal(exception, error, headers, HttpStatus.UNAUTHORIZED, request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -104,7 +119,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             log.error("Request failed status={}", status.value(), exception);
         }
         ApiError error = body instanceof ApiError apiError ? apiError : createGenericError(status);
-        return super.handleExceptionInternal(exception, error, headers, status, request);
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.addAll(headers);
+        // Without a fixed type, a client that does not accept JSON would get an empty response instead of the error
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        return super.handleExceptionInternal(exception, error, jsonHeaders, status, request);
     }
 
     private ApiError createGenericError(HttpStatusCode statusCode) {
