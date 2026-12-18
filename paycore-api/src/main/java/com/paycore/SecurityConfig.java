@@ -24,6 +24,7 @@ public class SecurityConfig {
 
     private static final String SIGN_UP_PATH = "/v1/merchants";
     private static final String HEALTH_PATH = "/actuator/health";
+    private static final String[] API_DOCS_PATHS = {"/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**"};
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -40,6 +41,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, SIGN_UP_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, HEALTH_PATH).permitAll()
+                        // Readers need the docs before they have a key; trying an endpoint still needs one
+                        .requestMatchers(HttpMethod.GET, API_DOCS_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .build();
     }

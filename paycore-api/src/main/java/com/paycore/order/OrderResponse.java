@@ -11,7 +11,7 @@ public record OrderResponse(
 
     static OrderResponse from(Order order) {
         return new OrderResponse(
-                order.getId(), order.getAmountPaise(), order.getCurrency(), order.getReceipt(), order.getStatus(),
-                order.getCreatedAt());
+                order.getId(), order.getAmount().paise(), order.getAmount().currency(), order.getReceipt(),
+                order.getStatus(), order.getCreatedAt());
     }
 }

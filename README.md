@@ -14,6 +14,7 @@ Early development.
 - Merchant sign-up, which issues an API key and stores only its hash
 - API key authentication on every route except sign-up and the health check
 - Orders: create and read, each merchant seeing only its own
+- Interactive API docs (Swagger UI)
 - One JSON shape for every API error
 - A request id on every response and log line
 - Health check
@@ -26,7 +27,8 @@ Early development.
 
 ## Tech stack
 
-- **In use:** Java 21, Spring Boot 3.5, Spring Security, PostgreSQL 16, Flyway, JUnit 5, Testcontainers, Docker Compose
+- **In use:** Java 21, Spring Boot 3.5, Spring Security, PostgreSQL 16, Flyway, JUnit 5, Testcontainers, Docker Compose,
+  springdoc-openapi
 - **Planned:** Kafka, Redis, GitHub Actions, AWS
 
 ## Run it locally
@@ -46,6 +48,11 @@ curl localhost:8080/actuator/health
 
 The defaults work with the bundled Postgres. To use another database, set `DATABASE_URL`, `DATABASE_USERNAME` and
 `DATABASE_PASSWORD`. Set `SERVER_PORT` to change the port.
+
+## API docs
+
+With the app running, open <http://localhost:8080/swagger-ui.html> to browse and try every endpoint. Sign up first,
+then click **Authorize** and paste your API key. The raw OpenAPI description is at `/v3/api-docs`.
 
 ## Sign up a merchant
 

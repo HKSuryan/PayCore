@@ -1,6 +1,7 @@
 package com.paycore.order;
 
 import com.paycore.common.ApiException;
+import com.paycore.common.Money;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -39,10 +40,12 @@ public class OrderService {
         }
         // Postgres keeps microseconds, so the creation response must not show more than a later read will
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        Order order = saveOrder(Order.create(merchantId, request.amountPaise(), receipt, now));
+        // PayCore supports one currency, so clients cannot choose it
+        Money amount = Money.inr(request.amountPaise());
+        Order order = saveOrder(Order.create(merchantId, amount, receipt, now));
 
         log.info("Order created orderId={} merchantId={} amountPaise={}",
-                order.getId(), merchantId, order.getAmountPaise());
+                order.getId(), merchantId, order.getAmount().paise());
         return OrderResponse.from(order);
     }
 

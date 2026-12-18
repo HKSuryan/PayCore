@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import com.paycore.common.Money;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -21,9 +22,6 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(name = "orders")
 public class Order {
-
-    /** PayCore supports one currency, so it is fixed here instead of accepted from clients. */
-    static final String CURRENCY = "INR";
 
     private static final int CURRENCY_CODE_LENGTH = 3;
 
@@ -55,10 +53,10 @@ public class Order {
     protected Order() {
     }
 
-    private Order(UUID merchantId, long amountPaise, String receipt, Instant createdAt) {
+    private Order(UUID merchantId, Money amount, String receipt, Instant createdAt) {
         this.merchantId = merchantId;
-        this.amountPaise = amountPaise;
-        this.currency = CURRENCY;
+        this.amountPaise = amount.paise();
+        this.currency = amount.currency();
         this.receipt = receipt;
         this.status = OrderStatus.CREATED;
         this.createdAt = createdAt;
@@ -67,8 +65,8 @@ public class Order {
     /**
      * Every order starts unpaid. The amount is validated at the API edge; the database checks it again.
      */
-    public static Order create(UUID merchantId, long amountPaise, String receipt, Instant createdAt) {
-        return new Order(merchantId, amountPaise, receipt, createdAt);
+    public static Order create(UUID merchantId, Money amount, String receipt, Instant createdAt) {
+        return new Order(merchantId, amount, receipt, createdAt);
     }
 
     public UUID getId() {
@@ -79,12 +77,8 @@ public class Order {
         return merchantId;
     }
 
-    public long getAmountPaise() {
-        return amountPaise;
-    }
-
-    public String getCurrency() {
-        return currency;
+    public Money getAmount() {
+        return new Money(amountPaise, currency);
     }
 
     public String getReceipt() {
