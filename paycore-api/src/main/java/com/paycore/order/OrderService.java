@@ -4,7 +4,6 @@ import com.paycore.common.ApiException;
 import com.paycore.common.Money;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,8 +37,7 @@ public class OrderService {
         if (receipt != null && orderRepository.existsByMerchantIdAndReceipt(merchantId, receipt)) {
             throw receiptAlreadyUsed();
         }
-        // Postgres keeps microseconds, so the creation response must not show more than a later read will
-        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        Instant now = clock.instant();
         // PayCore supports one currency, so clients cannot choose it
         Money amount = Money.inr(request.amountPaise());
         Order order = saveOrder(Order.create(merchantId, amount, receipt, now));

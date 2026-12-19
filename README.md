@@ -84,7 +84,15 @@ A missing, unknown or revoked key gets `401 UNAUTHORIZED`.
 - `GET /v1/orders/{id}` reads it back. Another merchant's order returns `404 ORDER_NOT_FOUND`, exactly like a missing
   one, so its existence is never revealed.
 - Amounts are whole paise (`49900` = ₹499.00). Decimals and quoted numbers are rejected, never rounded.
+- Unknown fields are rejected too, so a field PayCore would ignore, such as `currency`, never goes unnoticed.
 - `receipt` is your own optional reference, up to 64 characters, and must be unique among your orders.
+
+## Design decisions
+
+Each important choice is written up as an architecture decision record (ADR): the context, the options considered,
+and why one was chosen.
+
+- [ADR-001: Store and compute amounts as whole paise in a 64-bit integer](docs/adr/ADR-001-amounts-as-bigint-paise.md)
 
 ## Run the tests
 

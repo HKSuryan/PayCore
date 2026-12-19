@@ -116,6 +116,14 @@ class OrderIntegrationTest {
     }
 
     @Test
+    void createOrderRejectsFieldItWouldIgnore() throws Exception {
+        // Silently creating an INR order here would charge a different currency than the merchant asked for
+        createOrder(signUpMerchant(), "{\"amountPaise\": 100, \"currency\": \"USD\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST_BODY"));
+    }
+
+    @Test
     void receiptCanBeUsedOncePerMerchant() throws Exception {
         // Given
         String firstKey = signUpMerchant();

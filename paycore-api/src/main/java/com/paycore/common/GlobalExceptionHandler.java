@@ -86,7 +86,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         // The parser's own message names our Java classes, so the client gets a fixed one
         ApiError error = createError(
-                MALFORMED_REQUEST_BODY, "Request body is missing or cannot be read as valid JSON", List.of());
+                MALFORMED_REQUEST_BODY, "Request body must be valid JSON with only the documented fields and types",
+                List.of());
         return handleExceptionInternal(exception, error, headers, status, request);
     }
 
