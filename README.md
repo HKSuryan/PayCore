@@ -15,6 +15,7 @@ Early development.
 - API key authentication on every route except sign-up and the health check
 - Orders: create and read, each merchant seeing only its own
 - Interactive API docs (Swagger UI)
+- A mock bank that approves, declines or hangs on request, and a bank client with strict timeouts
 - One JSON shape for every API error
 - A request id on every response and log line
 - Health check
@@ -38,6 +39,12 @@ You need Java 21, Maven and Docker.
 ```bash
 docker compose up -d --wait
 mvn -pl paycore-api spring-boot:run
+```
+
+The mock bank runs separately, on port 8090:
+
+```bash
+mvn -pl mock-bank spring-boot:run
 ```
 
 Then, in another terminal:
@@ -86,6 +93,20 @@ A missing, unknown or revoked key gets `401 UNAUTHORIZED`.
 - Amounts are whole paise (`49900` = ₹499.00). Decimals and quoted numbers are rejected, never rounded.
 - Unknown fields are rejected too, so a field PayCore would ignore, such as `currency`, never goes unnoticed.
 - `receipt` is your own optional reference, up to 64 characters, and must be unique among your orders.
+
+## Mock bank
+
+`mock-bank` stands in for a real card or UPI acquirer. `POST /authorizations` accepts an optional `simulate` field:
+
+| `simulate` | What the bank does |
+|---|---|
+| `SUCCESS` | Approves, with a bank reference |
+| `DECLINE` | Declines with `INSUFFICIENT_FUNDS` |
+| `TIMEOUT` | Hangs for 10 seconds, then approves: the case where the caller cannot know the outcome |
+| absent | Picks at random: 85% success, 10% decline, 5% timeout |
+
+PayCore waits at most 2 seconds to connect and 5 seconds for an answer (`paycore.bank` in `application.yml`; set
+`BANK_BASE_URL` to point elsewhere). Anything other than a clear approval or decline becomes `502 BANK_UNAVAILABLE`.
 
 ## Design decisions
 

@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: mock-bank
+
+server:
+  port: ${SERVER_PORT:8090}
+
+mock-bank:
+  # Longer than PayCore's read timeout, so TIMEOUT really makes PayCore give up
+  hang-duration: ${MOCK_BANK_HANG_DURATION:10s}

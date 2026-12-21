@@ -32,6 +32,14 @@ springdoc:
   # Our error handler covers every route, so listing its responses on each endpoint would only add noise
   override-with-generic-response: false
 
+paycore:
+  bank:
+    base-url: ${BANK_BASE_URL:http://localhost:8090}
+    # Reaching a healthy bank takes milliseconds; longer means it is down
+    connect-timeout: 2s
+    # Long enough for a slow but working bank, short enough that a hung one cannot tie up our threads
+    read-timeout: 5s
+
 server:
   port: ${SERVER_PORT:8080}
 

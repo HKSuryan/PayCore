@@ -12,7 +12,14 @@ public class ApiException extends RuntimeException {
     private final String code;
 
     public ApiException(HttpStatus status, String code, String message) {
-        super(message);
+        this(status, code, message, null);
+    }
+
+    /**
+     * Keeps the underlying failure, such as a network timeout, so the server log shows what really went wrong.
+     */
+    public ApiException(HttpStatus status, String code, String message, Throwable cause) {
+        super(message, cause);
         this.status = status;
         this.code = code;
     }
