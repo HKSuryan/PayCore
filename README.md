@@ -14,6 +14,7 @@ Early development.
 - Merchant sign-up, which issues an API key and stores only its hash
 - API key authentication on every route except sign-up and the health check
 - Orders: create and read, each merchant seeing only its own
+- Paying an order through the mock bank: authorized, declined, or failed when the bank gives no answer
 - Interactive API docs (Swagger UI)
 - A mock bank that approves, declines or hangs on request, and a bank client with strict timeouts
 - One JSON shape for every API error
@@ -21,7 +22,7 @@ Early development.
 - Health check
 
 **Planned**
-- Payments and refunds
+- Capture and refunds
 - Double-entry ledger
 - Idempotent requests
 - Signed webhooks with retries
@@ -93,6 +94,24 @@ A missing, unknown or revoked key gets `401 UNAUTHORIZED`.
 - Amounts are whole paise (`49900` = ₹499.00). Decimals and quoted numbers are rejected, never rounded.
 - Unknown fields are rejected too, so a field PayCore would ignore, such as `currency`, never goes unnoticed.
 - `receipt` is your own optional reference, up to 64 characters, and must be unique among your orders.
+
+## Payments
+
+`POST /v1/orders/{orderId}/payments` pays an order with `{"method": "CARD"}` or `{"method": "UPI"}`. Add
+`"simulate": "SUCCESS"`, `"DECLINE"` or `"TIMEOUT"` to choose what the mock bank does.
+
+| Bank's answer | Response | Payment status |
+|---|---|---|
+| Approved | `201` | `AUTHORIZED` |
+| Declined | `201` | `FAILED`, with `failureReason` |
+| No usable answer within 5 seconds | `502 BANK_UNAVAILABLE` | `FAILED` with reason `BANK_UNAVAILABLE` |
+
+- The amount always comes from the order, never from the payment request.
+- An order can have only one payment that is in progress or succeeded. Paying again returns
+  `409 PAYMENT_ALREADY_EXISTS`, unless every earlier payment failed. A database index enforces this, so it also holds
+  when requests arrive at the same moment.
+- No database transaction is open while the bank is deciding: the payment is saved first, the bank is asked, and its
+  answer is saved in a second transaction.
 
 ## Mock bank
 

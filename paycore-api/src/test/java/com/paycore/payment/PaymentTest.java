@@ -3,6 +3,7 @@ package com.paycore.payment;
 import static com.paycore.payment.PaymentStatus.AUTHORIZED;
 import static com.paycore.payment.PaymentStatus.CAPTURED;
 import static com.paycore.payment.PaymentStatus.CREATED;
+import static com.paycore.payment.PaymentStatus.FAILED;
 import static com.paycore.payment.PaymentStatus.PARTIALLY_REFUNDED;
 import static com.paycore.payment.PaymentStatus.REFUNDED;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +78,46 @@ class PaymentTest {
 
         // Then
         assertThat(payment.getStatus()).isEqualTo(REFUNDED);
+    }
+
+    @Test
+    void authorizeRecordsBankReference() {
+        // Given
+        Payment payment = newPayment();
+
+        // When
+        payment.authorize("bank_123", LATER);
+
+        // Then
+        assertThat(payment.getStatus()).isEqualTo(AUTHORIZED);
+        assertThat(payment.getBankReference()).contains("bank_123");
+        assertThat(payment.getFailureReason()).isEmpty();
+    }
+
+    @Test
+    void failRecordsReason() {
+        // Given
+        Payment payment = newPayment();
+
+        // When
+        payment.fail("INSUFFICIENT_FUNDS", LATER);
+
+        // Then
+        assertThat(payment.getStatus()).isEqualTo(FAILED);
+        assertThat(payment.getFailureReason()).contains("INSUFFICIENT_FUNDS");
+        assertThat(payment.getBankReference()).isEmpty();
+    }
+
+    @Test
+    void failedPaymentCannotBeAuthorizedLater() {
+        // Given: for example the bank's late approval arriving after we gave up
+        Payment payment = newPayment();
+        payment.fail("BANK_UNAVAILABLE", LATER);
+
+        // When / Then
+        assertThatThrownBy(() -> payment.authorize("bank_123", LATER))
+                .isInstanceOf(InvalidStateTransitionException.class);
+        assertThat(payment.getBankReference()).isEmpty();
     }
 
     @Test

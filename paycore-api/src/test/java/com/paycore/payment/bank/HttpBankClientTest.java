@@ -93,6 +93,15 @@ class HttpBankClientTest {
     }
 
     @Test
+    void declineWithoutReasonStillRecordsOne() {
+        bankAnswers(200, "{\"status\": \"DECLINED\"}");
+
+        BankDecision decision = clientFor(bankUrl()).authorize(request(SimulatedOutcome.DECLINE));
+
+        assertThat(decision).isEqualTo(new BankDecision.Declined(HttpBankClient.UNSPECIFIED_DECLINE_REASON));
+    }
+
+    @Test
     void hungBankFailsAfterReadTimeoutInsteadOfWaitingForever() {
         // Given
         bank.createContext(HttpBankClient.AUTHORIZATIONS_PATH, exchange -> {

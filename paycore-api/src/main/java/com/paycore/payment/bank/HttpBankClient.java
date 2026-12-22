@@ -1,6 +1,7 @@
 package com.paycore.payment.bank;
 
 import java.net.http.HttpClient;
+import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,8 @@ import org.springframework.web.client.RestClientException;
 public class HttpBankClient implements BankClient {
 
     static final String AUTHORIZATIONS_PATH = "/authorizations";
+    /** Used when the bank declines without saying why, so a failed payment always records a reason. */
+    static final String UNSPECIFIED_DECLINE_REASON = "DECLINED";
 
     private static final Logger log = LoggerFactory.getLogger(HttpBankClient.class);
 
@@ -63,7 +66,8 @@ public class HttpBankClient implements BankClient {
         }
         return switch (response.status()) {
             case APPROVED -> approved(paymentId, response.bankReference());
-            case DECLINED -> new BankDecision.Declined(response.declineReason());
+            case DECLINED -> new BankDecision.Declined(
+                    Objects.requireNonNullElse(response.declineReason(), UNSPECIFIED_DECLINE_REASON));
         };
     }
 
