@@ -15,6 +15,8 @@ Early development.
 - API key authentication on every route except sign-up and the health check
 - Orders: create and read, each merchant seeing only its own
 - Paying an order through the mock bank: authorized, declined, or failed when the bank gives no answer
+- Double-entry ledger model: accounts, append-only entries, and transactions that are refused unless debits equal
+  credits (posting starts with capture)
 - Interactive API docs (Swagger UI)
 - A mock bank that approves, declines or hangs on request, and a bank client with strict timeouts
 - One JSON shape for every API error
@@ -22,8 +24,7 @@ Early development.
 - Health check
 
 **Planned**
-- Capture and refunds
-- Double-entry ledger
+- Capture and refunds, posted to the ledger
 - Idempotent requests
 - Signed webhooks with retries
 
